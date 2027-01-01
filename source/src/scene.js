@@ -1,4 +1,5 @@
 // The gym's own wall: a lit YOU VS YOU sign over a mirror, hazard-striped pillars, one barbell.
+import { PLATES } from './plates.js'
 import * as T from 'three'
 import { loadAthlete } from './athlete.js'
 
@@ -8,14 +9,6 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = t => t * t * (3 - 2 * t)
 const lerp = (a, b, t) => a + (b - a) * t
 const MIRROR = -3
-
-export const PLATES = [
-  { word: 'TRAINERS', n: 20, r: .32, t: .06, bg: '#f2b10a', ink: '#15130c' },
-  { word: 'CLEAN', n: 6, r: .255, t: .05, bg: '#c7291f', ink: '#fff4e2' },
-  { word: 'MACHINES', n: 4, r: .2, t: .045, bg: '#e9e6dd', ink: '#1a1a1a' },
-  { word: 'STAFF', n: 4, r: .148, t: .04, bg: '#232629', ink: '#f2b10a' },
-  { word: 'LADIES', n: 3, r: .1, t: .035, bg: '#f2b10a', ink: '#15130c' },
-]
 
 function canvas(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
@@ -62,12 +55,13 @@ const glowTex = (inner, outer) => canvas(256, 256, (g) => {
   g.fillStyle = r; g.fillRect(0, 0, 256, 256)
 })
 
-export function createScene(el, { still = false, onLand, onStrike, logo } = {}) {
+export function createScene(el, { still = false, onLand, onStrike, logoImg, bin } = {}) {
   const renderer = new T.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' })
   const coarse = matchMedia('(pointer:coarse)').matches
   const maxDpr = coarse ? 1.75 : 2
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
+  const logo = new T.Texture(logoImg); logo.colorSpace = T.SRGBColorSpace; logo.needsUpdate = true
   const scene = new T.Scene(); scene.background = new T.Color('#08090a')
   scene.fog = new T.Fog('#08090a', 9, 19)
   const cam = new T.PerspectiveCamera(35, 1, .05, 40)
@@ -149,7 +143,7 @@ export function createScene(el, { still = false, onLand, onStrike, logo } = {}) 
   // ── the lifter: you on the floor, the stronger you in the glass
   let man = null, you = null, other = null, first = null
   const manHome = new T.Group(); manHome.rotation.y = Math.PI; manHome.position.z = .1; room.add(manHome)
-  const ready = loadAthlete(logo).then(a => { man = a; you = a.make(); other = a.make(); other.castShadow = false; first = a.make(); first.visible = false; manHome.add(you, first); refl.children[room.children.indexOf(manHome)].add(other); dirty = true }).catch(e => console.warn('lifter', e))
+  const ready = loadAthlete(logo, bin).then(a => { man = a; you = a.make(); other = a.make(); other.castShadow = false; first = a.make(); first.visible = false; manHome.add(you, first); refl.children[room.children.indexOf(manHome)].add(other); dirty = true }).catch(e => console.warn('lifter', e))
 
   // ── chalk: a burst where a plate lands, and motes drifting in the light
   const DUST = 260, MOTES = 110
@@ -291,7 +285,7 @@ export function createScene(el, { still = false, onLand, onStrike, logo } = {}) 
     cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); dustM.uniforms.k.value = r.height * renderer.getPixelRatio() * 1.6; dirty = true
   }
 
-  const t0 = performance.now(); let last = t0
+  const t0 = performance.now() - 9000; let last = t0      // the sign is already lit, as in the poster this replaces
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now
     // sign: left word strikes first, VS next, the right one stutters before it holds
@@ -382,6 +376,7 @@ export function createScene(el, { still = false, onLand, onStrike, logo } = {}) 
     set progress(v) { s = v }, set pad(v) { view.pad = v }, set mode(m) { mode = m },
     look(x, y) { ptr.tx = x; ptr.ty = y },
     run(on) { if (on === running) return; running = on; if (on) { last = performance.now(); raf = requestAnimationFrame(loop) } else cancelAnimationFrame(raf) },
+    warm: () => renderer.compileAsync ? renderer.compileAsync(scene, cam) : Promise.resolve(),     // build shaders without freezing the page
     renderOnce() { frame(performance.now() + 9000) },
     get info() { return renderer.info.render },
   }

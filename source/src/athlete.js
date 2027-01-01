@@ -1,14 +1,13 @@
 // The lifter. Body: MakeHuman base mesh (CC0), baked by bake/athlete.py. Posed here with a small IK rig, no animation files.
 import * as T from 'three'
-import binUrl from './athlete.bin?url'
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 const lerp = (a, b, t) => a + (b - a) * t
 const BN = ['hips', 'spine', 'chest', 'head', ...['L', 'R'].flatMap(s => ['clav', 'uarm', 'larm', 'hand', 'uleg', 'lleg', 'foot'].map(b => b + s))]
 const I = Object.fromEntries(BN.map((b, i) => [b, i]))
 
-export async function loadAthlete(logoTex) {
-  const buf = binUrl.startsWith('data:') ? Uint8Array.from(atob(binUrl.split(',')[1]), c => c.charCodeAt(0)).buffer : await (await fetch(binUrl)).arrayBuffer(), dv = new DataView(buf)
+export async function loadAthlete(logoTex, bin) {
+  const buf = await bin, dv = new DataView(buf)
   const nv = dv.getUint32(0, true), ni = dv.getUint32(4, true), nb = dv.getUint32(8, true)
   let o = 12
   const A = new Int16Array(buf, o, nv * 4); o += nv * 8

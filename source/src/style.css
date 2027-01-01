@@ -182,3 +182,4 @@ footer a{display:inline-block;padding-block:9px;text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .duo{position:absolute;z-index:2;inset:auto 0 0;max-width:400px;margin:0 auto;padding:22px 12px 8px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:600;font-size:16px;color:var(--chalk);background:linear-gradient(transparent,#101113cc);pointer-events:none}#after{color:var(--hazard)}
+.poster{position:absolute;inset:0;transition:opacity .6s var(--out),visibility 0s .6s;pointer-events:none}.poster img{width:100%;height:100%;object-fit:cover}.gl-on .poster{opacity:0;visibility:hidden}.no-gl .poster{display:none}

@@ -1,6 +1,6 @@
 import Lenis from 'lenis'
-import { Texture, SRGBColorSpace } from 'three'
-import { createScene, PLATES } from './scene.js'
+import { PLATES } from './plates.js'
+import binUrl from './athlete.bin?url'
 import { sound } from './sound.js'
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
@@ -64,10 +64,10 @@ hot?.ready?.(d => { if (!d?.picks) return; $('#name').value = d.name; time.value
 
 // ── the 3D room
 const view = $('#view'), view2 = $('#view2'), view3 = $('#view3'), logoImg = $('.brand img'), story = $('.story'), panels = $$('.panel'), cv = $('#gl')
-let room = null
-function boot(logo) {
+let room = null, ready3d = false
+function boot(createScene, bin) {
 try {
-  room = createScene(cv, { still, logo, onStrike: i => sound.strike(i), onLand: i => { if (home === view) sound.clank(PLATES[i].n); const p = panels[i + 1]; if (!p || still) return; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit') } })
+  room = createScene(cv, { still, logoImg, bin, onStrike: i => sound.strike(i), onLand: i => { if (home === view) sound.clank(PLATES[i].n); const p = panels[i + 1]; if (!p || still) return; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit') } })
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); room?.run(false); root.classList.add('no-gl') })
 } catch { root.classList.add('no-gl') }
 
@@ -102,7 +102,7 @@ function update() {
     const amt = [[view, Math.max(0, Math.min(seen(view), hours.getBoundingClientRect().top))], [view3, seen(view3)], [view2, seen(view2)]].sort((a, b) => b[1] - a[1])[0]
     room.progress = s
     if (amt[1] > 0) place(amt[0])
-    room.run(!document.hidden && !root.classList.contains('no-gl') && amt[1] > 0)
+    room.run(ready3d && !document.hidden && !root.classList.contains('no-gl') && amt[1] > 0)
   }
   const q = rack.getBoundingClientRect(), k = still ? 1 : clamp((vh - q.top) / (innerWidth < 761 ? vh * .36 : Math.min(vh * .5, 420)))
   discs.forEach((d, i) => { const e = clamp(k * 1.5 - (2 - i) * .22); d.style.setProperty('--in', 1 - Math.pow(1 - e, 3)) })
@@ -119,4 +119,18 @@ if (fine && !still) addEventListener('pointermove', e => room?.look(e.clientX / 
 let nameT
 $('#name').addEventListener('input', () => { clearTimeout(nameT); nameT = setTimeout(() => room && home === view2 && room.setSign(signName()), 90) })
 
-Promise.allSettled([document.fonts.load('900 100px Anybody', 'YOU'), document.fonts.load('500 16px Instrument')]).then(async () => { await logoImg.decode().catch(() => {}); const logo = new Texture(logoImg); logo.colorSpace = SRGBColorSpace; logo.needsUpdate = true; boot(logo); room?.ready.then(update); setStrength(); window.__fe = { room }; room?.setSign('YOU'); pads(); room?.resize(); update() })
+setStrength(); update()
+// page first: the 3D code and the lifter download once the page has painted, behind a still of the same view
+const loadBin = async () => binUrl.startsWith('data:') ? Uint8Array.from(atob(binUrl.split(',')[1]), c => c.charCodeAt(0)).buffer : (await fetch(binUrl, { priority: 'low' })).arrayBuffer()
+const painted = () => new Promise(r => { const t = setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); setTimeout(r) })) })
+async function start3d() {
+  await painted()
+  const bin = loadBin(); bin.catch(() => {})
+  const [{ createScene }] = await Promise.all([import('./scene.js'), document.fonts.load('900 100px Anybody', 'YOU').catch(() => {}), logoImg.decode().catch(() => {})])
+  await painted(); boot(createScene, bin); if (!room) return
+  window.__fe = { room }; await room.ready
+  setStrength(); room.setSign('YOU'); pads(); room.resize(); await room.warm()
+  ready3d = true; update()
+  await painted(); await painted(); root.classList.add('gl-on'); performance.mark('3d')
+}
+start3d().catch(e => { console.warn('3d', e); root.classList.add('no-gl') })
