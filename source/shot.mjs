@@ -5,7 +5,7 @@ const srv=createServer((q,r)=>{try{const p=(process.env.ROOT||'dist')+(q.url==='
 const [,,w,h,out,...pts]=process.argv
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium/chrome-linux/chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}).catch(()=>chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}))
 const p=await b.newPage({viewport:{width:+w,height:+h},hasTouch:+w<800,reducedMotion:process.env.RM?'reduce':'no-preference'})
-p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.type(),m.text().slice(0,300)))
+await p.addInitScript(()=>{window.__hq=true});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.type(),m.text().slice(0,300)))
 if(process.env.NOGL)await p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});await p.goto(`http://localhost:${process.env.PORT}/`);await p.waitForTimeout(3500)
 console.log('overflow',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))
 for(const pt of pts){

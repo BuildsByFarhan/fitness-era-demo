@@ -67,7 +67,7 @@ const view = $('#view'), view2 = $('#view2'), view3 = $('#view3'), logoImg = $('
 let room = null, ready3d = false
 function boot(createScene, bin) {
 try {
-  room = createScene(cv, { still, logoImg, bin, onStrike: i => sound.strike(i), onLand: i => { if (home === view) sound.clank(PLATES[i].n); const p = panels[i + 1]; if (!p || still) return; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit') } })
+  room = createScene(cv, { still, logoImg, bin, onTooSlow: () => { room.run(false); root.classList.add('no-gl') }, onStrike: i => sound.strike(i), onLand: i => { if (home === view) sound.clank(PLATES[i].n); const p = panels[i + 1]; if (!p || still) return; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit') } })
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); room?.run(false); root.classList.add('no-gl') })
 } catch { root.classList.add('no-gl') }
 
@@ -117,11 +117,12 @@ new ResizeObserver(() => { pads(); room?.resize(); update() }).observe(view); ne
 if (fine && !still) addEventListener('pointermove', e => room?.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), { passive: true })
 
 let nameT
-$('#name').addEventListener('input', () => { clearTimeout(nameT); nameT = setTimeout(() => room && home === view2 && room.setSign(signName()), 90) })
+$('#name').addEventListener('input', () => { clearTimeout(nameT); nameT = setTimeout(() => { $$('.sign span').forEach(e => e.textContent = signName()); if (room && home === view2) room.setSign(signName()) }, 90) })
 
 setStrength(); update()
 // page first: the 3D code and the lifter download once the page has painted, behind a still of the same view
-const loadBin = async () => binUrl.startsWith('data:') ? Uint8Array.from(atob(binUrl.split(',')[1]), c => c.charCodeAt(0)).buffer : (await fetch(binUrl, { priority: 'low' })).arrayBuffer()
+const get = async n => { try { const r = await fetch(binUrl, { priority: 'low' }); if (!r.ok) throw r.status; return r } catch (e) { if (n < 2) throw e; await new Promise(r => setTimeout(r, 1200)); return get(n - 1) } }      // patchy mobile data gets three tries
+const loadBin = async () => binUrl.startsWith('data:') ? Uint8Array.from(atob(binUrl.split(',')[1]), c => c.charCodeAt(0)).buffer : (await get(3)).arrayBuffer()
 const painted = () => new Promise(r => { const t = setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); setTimeout(r) })) })
 async function start3d() {
   await painted()

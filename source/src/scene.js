@@ -55,10 +55,10 @@ const glowTex = (inner, outer) => canvas(256, 256, (g) => {
   g.fillStyle = r; g.fillRect(0, 0, 256, 256)
 })
 
-export function createScene(el, { still = false, onLand, onStrike, logoImg, bin } = {}) {
+export function createScene(el, { still = false, onLand, onStrike, onTooSlow, logoImg, bin } = {}) {
   const renderer = new T.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' })
   const coarse = matchMedia('(pointer:coarse)').matches
-  const maxDpr = coarse ? 1.75 : 2
+  let maxDpr = coarse ? (navigator.deviceMemory <= 4 ? 1.35 : 1.75) : 2
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
   const logo = new T.Texture(logoImg); logo.colorSpace = T.SRGBColorSpace; logo.needsUpdate = true
@@ -279,7 +279,7 @@ export function createScene(el, { still = false, onLand, onStrike, logoImg, bin 
   const follow = (o, x) => { o.position.y = -bend * x * x; o.rotation.z = Math.atan(-2 * bend * x) }
 
   function resize() {
-    const r = el.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return
+    const r = { width: el.parentElement.clientWidth, height: el.parentElement.clientHeight }; if (!r.width || !r.height) return
     view.w = r.width; view.h = r.height
     renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr)); renderer.setSize(r.width, r.height, false)
     cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); dustM.uniforms.k.value = r.height * renderer.getPixelRatio() * 1.6; dirty = true
@@ -370,7 +370,19 @@ export function createScene(el, { still = false, onLand, onStrike, logoImg, bin 
   }
 
   let raf = 0, running = false
-  const loop = now => { if (!running) return; frame(now); raf = requestAnimationFrame(loop) }
+  // weak graphics: fewer pixels, then rarer shadows, then hand over to the stills
+  let gaps = [], sum = 0, tier = 0, prev = 0, good = 0, ups = 0
+  const pace = now => {
+    const gap = now - prev; prev = now; if (gap > 1500 || window.__hq) return
+    sum += gap; gaps.push(gap); if (gaps.length < 24 && sum < 3500) return
+    const mid = gaps.sort((a, b) => a - b)[gaps.length >> 1]; gaps = []; sum = 0          // the middle one, so a single hitch does not count
+    if (mid < 19 && tier && ups < 2) { if (++good > 3) { good = 0; ups++; set(tier - 1) } return }
+    good = 0; if (mid < 38) return
+    if (tier < 3) set(mid > 120 ? 3 : tier + 1); else if (mid > 220) onTooSlow?.()
+  }
+  const top = maxDpr, set = t => { tier = t; maxDpr = [top, 1.2, .9, .7][t]; renderer.shadowMap.autoUpdate = t < 3; resize() }
+  let tick = 0
+  const loop = now => { if (!running) return; pace(now); if (tier === 3 && ++tick % 4 === 0) renderer.shadowMap.needsUpdate = true; frame(now); raf = requestAnimationFrame(loop) }
   return {
     setSign, resize, ready, set strength(v) { strength = v },
     set progress(v) { s = v }, set pad(v) { view.pad = v }, set mode(m) { mode = m },

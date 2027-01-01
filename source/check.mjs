@@ -4,7 +4,7 @@ import { createServer } from 'http'; import { readFileSync } from 'fs'
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync('hosted/index.html')) }).listen(4199)
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ viewport: { width: 360, height: 620 }, hasTouch: true, isMobile: true })
-p.on('pageerror', e => console.log('ERR', e.message))
+await p.addInitScript(()=>{window.__hq=true});p.on('pageerror', e => console.log('ERR', e.message))
 await p.goto('http://localhost:4199/'); await p.waitForTimeout(2500)
 const msg = () => p.textContent('#msg')
 const shot = n => p.screenshot({ path: `/tmp/s/k-${n}.png` })
