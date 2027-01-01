@@ -1,0 +1,1 @@
+{"name":"fitness-era-demo","private":true,"version":"0.1.0","type":"module","scripts":{"build":"vite build"},"dependencies":{"three":"^0.188.0","lenis":"*"},"devDependencies":{"vite":"^8.4.6","@fontsource-variable/anybody":"*","@fontsource-variable/instrument-sans":"*","playwright-core":"*"}}

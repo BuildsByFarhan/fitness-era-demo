@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fitness Era Gym, New City Phase 1, Wah</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fitness Era Gym on GT Road, New City Phase 1, Wah. Main floor and ladies section, open Monday to Saturday, 6:30 am to 11 pm.">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="./img/logo.webp">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#join">Skip to booking</a>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Fitness Era Gym, back to top"><img src="./img/logo.webp" alt="" width="44" height="44"><span>Fitness Era</span></a>
+  <nav aria-label="Main"><a href="#hours">Timings</a><a href="#fees">Fees</a><a href="#coaches">Coaches</a></nav>
+  <details class="menu"><summary aria-label="Menu"><i></i></summary><div><a href="#hours">Timings</a><a href="#fees">Fees</a><a href="#coaches">Coaches</a></div></details>
+  <a class="btn small" href="#join">Free trial</a>
+</header>
+
+<main id="top">
+<section class="story" aria-label="Fitness Era Gym">
+  <div class="stage">
+    <div class="view" id="view"><canvas id="gl" aria-hidden="true"></canvas><button class="sound" id="sound" type="button" aria-pressed="false">Sound off</button><img class="still" src="./img/night.webp" alt="The lit You vs You sign above the mirror at Fitness Era Gym"></div>
+    <div class="panels">
+      <div class="panel hero on">
+        <h1>Beat the you from yesterday.</h1>
+        <p>Main floor and ladies section on GT Road, New City Phase 1, Wah.</p>
+        <div class="acts"><a class="btn" href="#join">Book a free trial</a><a class="link" href="#fees">See the fees</a></div>
+      </div>
+      <div class="panel"><p class="count"><b>20</b> reviews mention</p><h2>The trainers</h2><p>The heaviest plate on our bar. Members write about coaches who correct your form and push you.</p></div>
+      <div class="panel"><p class="count"><b>6</b> reviews mention</p><h2>Clean floors</h2><p>One member calls it spotless. Another gives the cleaning 9 out of 10.</p></div>
+      <div class="panel"><p class="count"><b>4</b> reviews mention</p><h2>Modern machines</h2><p>Squat racks, bench press, a deadlift platform, dumbbells and machines.</p></div>
+      <div class="panel"><p class="count"><b>4</b> reviews mention</p><h2>Friendly staff</h2><p>Reviewers call them approachable, and patient with beginners.</p></div>
+      <div class="panel"><p class="count"><b>3</b> reviews mention</p><h2>A ladies section</h2><p>Reviewers describe it as separate and private.</p></div>
+      <div class="panel last"><h2>You, against the mirror.</h2><p>4.9 out of 5 from 99 Google reviews.</p><div class="acts"><a class="btn" href="#join">Book a free trial</a></div></div>
+    </div>
+    <div class="hint" aria-hidden="true">Scroll to load the bar</div>
+  </div>
+</section>
+
+<section class="hours" id="hours">
+  <div class="tape" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hours-head">
+      <h2>6:30 am to 11 pm, six days a week.</h2>
+      <p id="now">Monday to Saturday. Closed on Sunday.</p>
+    </div>
+    <div class="day">
+      <label for="time">I can come at <output id="clock" for="time">6:30 pm</output></label>
+      <div class="lanes" aria-hidden="true">
+        <div class="lane"><span>Main floor</span><div class="bar" id="lane-main"></div></div>
+        <div class="lane"><span>Ladies section</span><div class="bar" id="lane-ladies"></div></div>
+        <i class="pin" id="pin"></i>
+      </div>
+      <input type="range" id="time" min="390" max="1350" step="30" value="1110">
+      <div class="ticks" aria-hidden="true"><span>6:30 am</span><span>12 pm</span><span>5 pm</span><span>11 pm</span></div>
+      <ul class="verdict" aria-live="polite"><li id="v-main"></li><li id="v-ladies"></li></ul>
+      <p class="sample">Ladies timings are samples. The gym will give the real ones.</p>
+    </div>
+  </div>
+  <div class="tape low" aria-hidden="true"></div>
+</section>
+
+<section class="fees" id="fees">
+  <div class="wrap fees-grid">
+    <div class="body"><div class="view" id="view3"><p class="duo" aria-hidden="true"><span>Day one</span><span id="after">After 3 months</span></p></div><p class="sample">An illustration, not a promised result.</p></div>
+    <div class="pick">
+    <h2>Pick your plate.</h2>
+    <p class="sample">Sample prices, not the gym’s real fees. The gym will give the real ones.</p>
+    <fieldset class="rack"><legend class="sr">Membership length</legend>
+      <label style="--d:.72"><input type="radio" name="plan" value="1 month"><span class="disc"><b>1</b><i>month</i></span><span class="price">Rs 3,500</span><span class="per">Sample price</span></label>
+      <label style="--d:.86"><input type="radio" name="plan" value="3 months" checked><span class="disc"><b>3</b><i>months</i></span><span class="price">Rs 9,500</span><span class="per">Sample price, about Rs 3,170 a month</span></label>
+      <label style="--d:1"><input type="radio" name="plan" value="12 months"><span class="disc"><b>12</b><i>months</i></span><span class="price">Rs 33,000</span><span class="per">Sample price, Rs 2,750 a month</span></label>
+    </fieldset>
+    <div class="fees-foot"><p>Start with a free trial, then decide.</p><a class="btn" href="#join" id="take">Continue with 3 months</a></div>
+  </div></div>
+</section>
+
+<section class="coaches" id="coaches">
+  <figure class="wall"><img src="./img/wall.webp" alt="A man standing under the lit You vs You sign on the gym floor, mirrors and striped pillars behind" width="1300" height="1594" loading="lazy"></figure>
+  <div class="who">
+    <h2>The owner is on the floor.</h2>
+    <dl>
+      <div><dt>Osama</dt><dd>Owner and trainer. Five Google reviews mention him by name.</dd></div>
+      <div><dt>Talha</dt><dd>Trainer. A member picks him out by name as one who knows his work.</dd></div>
+    </dl>
+    <p>Members also mention diet plans, a yoga session every week and AC that holds up when it’s packed.</p>
+  </div>
+</section>
+
+<section class="shop">
+  <div class="wrap"><h2>Supplements, sold at the gym.</h2><p>Protein, creatine and mass gainers on the shelf. Ask a trainer before you buy.</p></div>
+  <div class="shelf" tabindex="0" role="group" aria-label="Photos of the supplement shelf">
+    <img src="./img/shelf2.webp" alt="A tub of whey protein on the counter" width="900" height="1215" loading="lazy">
+    <img src="./img/shelf1.webp" alt="Gold-edged shelves full of protein tubs" width="720" height="1280" loading="lazy">
+    <img src="./img/shelf3.webp" alt="A jar of creatine in front of the shelves" width="900" height="1215" loading="lazy">
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div class="view" id="view2"><img class="still" src="./img/night.webp" alt=""></div>
+  <form id="form" novalidate>
+    <h2>Put your name on the wall.</h2>
+    <p class="lead">Book your free trial here. We write the WhatsApp message, you press send.</p>
+    <div class="field"><label for="name">Your first name</label><input id="name" name="name" type="text" autocomplete="given-name" maxlength="30" placeholder="Type it and look up"></div>
+    <fieldset><legend>Where will you train?</legend><div class="chips">
+      <label><input type="radio" name="area" value="main floor" checked><span>Main floor</span></label><label><input type="radio" name="area" value="ladies section"><span>Ladies section</span></label></div></fieldset>
+    <fieldset><legend>What are you here to do?</legend><div class="chips">
+      <label><input type="radio" name="goal" value="lose weight"><span>Lose weight</span></label><label><input type="radio" name="goal" value="build muscle"><span>Build muscle</span></label><label><input type="radio" name="goal" value="get stronger"><span>Get stronger</span></label><label><input type="radio" name="goal" value="just get started"><span>Just get started</span></label></div></fieldset>
+    <div class="two">
+      <div class="field"><label for="when">What time?</label><select id="when"><option value="">Any time</option></select></div>
+      <div class="field"><label for="plan2">Which plan?</label><select id="plan2"><option value="">Not sure</option><option>1 month</option><option>3 months</option><option>12 months</option></select></div>
+    </div>
+    <p class="warn" id="warn" hidden><span></span> <button type="button"></button></p>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <a class="btn wide" id="send" href="https://wa.me/923169036533" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <p class="sample">The free trial is a sample offer until the gym confirms it.</p>
+  </form>
+</section>
+</main>
+
+<footer>
+  <div class="tape" aria-hidden="true"></div>
+  <div class="wrap foot">
+    <img src="./img/logo.webp" alt="Fitness Era logo" width="150" height="149" loading="lazy">
+    <address><strong>Fitness Era Gym</strong><br>Main GT Road, near Losar Sharfu U-turn,<br>New City Phase 1, Wah 47070<br><a href="https://www.google.com/maps/search/?api=1&query=33.7553815,72.752082" target="_blank" rel="noopener">Open in Google Maps</a></address>
+    <p>Monday to Saturday<br>6:30 am to 11 pm<br>Closed on Sunday</p>
+    <p><a href="tel:+923169036533">0316 9036533</a><br><a href="tel:+923317524578">0331 7524578</a><br><a href="https://www.instagram.com/osamaamin445/" target="_blank" rel="noopener">Instagram</a></p>
+  </div>
+  <p class="wrap fine">Review counts are from Google Maps, 1 January 2027. Photos are from the gym’s Google profile.</p>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
